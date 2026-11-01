@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Freewood |cffc89b3cCreator|r
+## Notes: Create your own quests: kill, collect, go somewhere, talk to someone. They appear in your level plan. Stays on your computer.
+## Notes-deDE: Eigene Quests erstellen: töten, sammeln, hingehen, mit jemandem sprechen. Sie erscheinen in deinem Levelplan. Bleibt auf deinem Rechner.
+## Author: Dominik
+## Version: 0.11.4
+## Dependencies: Freewood-Core, Freewood-Codex
+## OptionalDeps: Freewood-Quest, Freewood-Dev, Freewood-Beasts, Freewood-Brett
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+
+Locales.lua
+Creator.lua
+CreatorUI.lua
