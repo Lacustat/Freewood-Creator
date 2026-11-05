@@ -1,4 +1,4 @@
-# Freewood-Forever-Creator
+# Freewood-Creator
 
 **Deutsch & English · German & English.** Autor · Author: Lacustat. Version 0.11.4 · Interface 16001 (World of Warcraft: Forever).
 
