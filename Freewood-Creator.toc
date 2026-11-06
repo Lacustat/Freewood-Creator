@@ -3,7 +3,7 @@
 ## Notes: Create your own quests: kill, collect, go somewhere, talk to someone. They appear in your level plan. Stays on your computer.
 ## Notes-deDE: Eigene Quests erstellen: töten, sammeln, hingehen, mit jemandem sprechen. Sie erscheinen in deinem Levelplan. Bleibt auf deinem Rechner.
 ## Author: Lacustat
-## Version: 0.11.4
+## Version: 0.11.5
 ## Dependencies: Freewood-Core, Freewood-Codex
 ## OptionalDeps: Freewood-Quest, Freewood-Dev, Freewood-Beasts, Freewood-Brett
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
@@ -12,3 +12,4 @@
 Locales.lua
 Creator.lua
 CreatorUI.lua
+Bindings.lua
