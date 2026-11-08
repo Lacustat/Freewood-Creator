@@ -42,7 +42,7 @@ local function MapName(m)
     return ok and info and info.name or tostring(m)
 end
 
-local function Build(content)
+local function BuildQuests(content)
     local L = FW.L
     local f = CreateFrame("Frame", nil, content)
     local cur = { id = nil, start = nil, turn = nil, way = {}, prec = "normal", cat = "general", req = {} }
@@ -1120,6 +1120,54 @@ end, Creator)
 FW:On("CREATOR_CHANGED", function()
     if offerFrame and offerFrame:IsShown() and offerFrame.qid then offerFrame.Fill(offerFrame.qid, offerFrame.mode) end
 end, offerFrame or Creator)
+
+------------------------------------------------------------------------
+-- Unterreiter: Quests | Erfolge | Herausforderungen
+-- Weitere Dateien melden sich mit Creator.RegisterSub(id, textKey, order, build) an; build(parent) gibt einen Frame mit Refresh() zurueck.
+------------------------------------------------------------------------
+
+Creator.subs = Creator.subs or {}
+function Creator.RegisterSub(id, textKey, order, build)
+    for _, s in ipairs(Creator.subs) do if s.id == id then return end end
+    Creator.subs[#Creator.subs + 1] = { id = id, textKey = textKey, order = order or 100, build = build }
+    table.sort(Creator.subs, function(a, b) return a.order < b.order end)
+end
+Creator.RegisterSub("quests", "CREATOR_SUB_QUESTS", 1, BuildQuests)
+
+local function Build(content)
+    local L = FW.L
+    local w = CreateFrame("Frame", nil, content)
+    local active
+    local buttons, frames = {}, {}
+    local x = 0
+    for _, s in ipairs(Creator.subs) do
+        local b = UI.CreateButton(w, L[s.textKey], 150, 26, function() w.Select(s.id) end, "ghost")
+        b:SetPoint("TOPLEFT", w, "TOPLEFT", x, 0)
+        b.sid = s.id
+        buttons[#buttons + 1] = b
+        x = x + 156
+    end
+    function w.Select(id)
+        active = id
+        for _, s in ipairs(Creator.subs) do
+            if s.id == id and not frames[id] then
+                local fr = s.build(w)
+                fr:ClearAllPoints()
+                fr:SetPoint("TOPLEFT", w, "TOPLEFT", 0, -34)
+                fr:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", 0, 0)
+                frames[id] = fr
+            end
+        end
+        for sid, fr in pairs(frames) do
+            if sid == id then fr:Show() else fr:Hide() end
+        end
+        for _, b in ipairs(buttons) do b:SetStyle(b.sid == id and "primary" or "ghost") end
+        local fr = frames[id]
+        if fr and fr.Refresh then fr.Refresh() end
+    end
+    function w.Refresh() w.Select(active or "quests") end
+    return w
+end
 
 UI:RegisterTab("creator", {
     label = function() return FW.L.CREATOR_TAB end,
