@@ -309,6 +309,23 @@ local function Build(content)
             end
             f.RefreshObj(i)
         end, "default")
+        r.find = UI.CreateButton(form, L.CREATOR_FIND, 120, 24, function()
+            local Pk = NS and NS.Pick
+            if not Pk then return end
+            if r.type == "collect" then
+                Pk.Open("items", function(id, name)
+                    r.data = { item = id, itemName = name }
+                    r.box.edit:SetText(name)
+                    f.RefreshObj(i)
+                end, { text = r.box.edit:GetText():match("%a") and r.box.edit:GetText() or "" })
+            else
+                Pk.Open("units", function(id, name)
+                    r.data = { id = id }
+                    r.box.edit:SetText(name)
+                    f.RefreshObj(i)
+                end, { text = r.box.edit:GetText():match("%a") and r.box.edit:GetText() or "" })
+            end
+        end, "primary")
         r.mapBtn = UI.CreateButton(form, L.CREATOR_WAY_MAP, 150, 24, function()
             local ok = Creator.PickFromMap(function(m, x, yv)
                 r.mapBtn:SetLabel(FW.L.CREATOR_WAY_MAP)
@@ -348,7 +365,7 @@ local function Build(content)
         local cy = objBase
         for i = 1, 6 do
             local r = objRows[i]
-            local widgets = { r.btn, r.box, r.count, r.pick, r.mapBtn, r.del, r.info, r.msg, r.cod, r.hint, r.lblType, r.lblBox, r.lblCount, r.lblMsg, r.lblCod }
+            local widgets = { r.btn, r.box, r.count, r.pick, r.find, r.mapBtn, r.del, r.info, r.msg, r.cod, r.hint, r.lblType, r.lblBox, r.lblCount, r.lblMsg, r.lblCod }
             if not r.used then
                 for _, w in ipairs(widgets) do w:Hide() end
             else
@@ -359,6 +376,8 @@ local function Build(content)
                 Put(r.btn, 4, cy + 14); Put(r.box, 120, cy + 14); Put(r.count, 326, cy + 14)
                 Put(r.pick, 382, cy + 14); Put(r.del, 518, cy + 14); Put(r.info, 552, cy + 20)
                 local hy = cy + 46
+                local canFind = r.type == "kill" or r.type == "talk" or r.type == "collect"
+                if canFind then Put(r.find, 120, cy + 46); hy = cy + 76 end
                 if two then
                     Put(r.lblMsg, 4, cy + 46); Put(r.lblCod, 170, cy + 46)
                     Put(r.msg, 4, cy + 60); Put(r.cod, 170, cy + 60)
@@ -366,7 +385,7 @@ local function Build(content)
                     hy = cy + 90
                 end
                 Put(r.hint, 4, hy)
-                cy = cy + (two and 126 or 82)
+                cy = cy + (two and 126 or ((r.type == "kill" or r.type == "talk" or r.type == "collect") and 108 or 82))
             end
         end
         objEnd = cy
@@ -386,6 +405,7 @@ local function Build(content)
             r.msg:SetShown(second); r.lblMsg:SetShown(second)
             r.cod:SetShown(r.type == "mail"); r.lblCod:SetShown(r.type == "mail")
             r.mapBtn:SetShown(r.type == "goto")
+            r.find:SetShown(r.type == "kill" or r.type == "talk" or r.type == "collect")
             r.msg:SetWidth(r.type == "mail" and 150 or 392)
             r.lblBox:SetText(L["CREATOR_F_BOX_" .. r.type] or "")
             r.lblMsg:SetText(L["CREATOR_F_MSG_" .. r.type] or "")
@@ -394,6 +414,8 @@ local function Build(content)
                 r.info:SetText(r.data.m and string.format("%.1f / %.1f", r.data.x * 100, r.data.y * 100) or "")
             elseif r.data.id then
                 r.info:SetText("ID " .. r.data.id)
+            elseif r.data.item then
+                r.info:SetText("ID " .. r.data.item)
             else
                 r.info:SetText("")
             end
@@ -503,11 +525,26 @@ local function Build(content)
     T(tl1, 4, 4)
     local beforeBox = MakeInput(form, 250, 60)
     T(beforeBox, 190, 0)
+    local function AddQuestId(box)
+        return function()
+            local Pk = NS and NS.Pick
+            if not Pk then return end
+            Pk.Open("quests", function(id)
+                local t = box.edit:GetText() or ""
+                if t:match("%S") then t = t .. ", " end
+                box.edit:SetText(t .. tostring(id))
+            end)
+        end
+    end
+    local beforeFind = UI.CreateButton(form, L.CREATOR_FIND, 100, 26, AddQuestId(beforeBox), "primary")
+    T(beforeFind, 450, 0)
     Hint(L.CREATOR_H_BEFORE, 30, 190, tail)
     local tl2 = UI.CreateLabel(form, L.CREATOR_AFTER, { size = 12 })
     T(tl2, 4, 70)
     local afterBox = MakeInput(form, 250, 60)
     T(afterBox, 190, 66)
+    local afterFind = UI.CreateButton(form, L.CREATOR_FIND, 100, 26, AddQuestId(afterBox), "primary")
+    T(afterFind, 450, 66)
     Hint(L.CREATOR_H_AFTER, 96, 190, tail)
 
     local autoBox = UI.CreateCheckbox(form, L.CREATOR_AUTO, function() return cur.auto == true end, function(v) cur.auto = v and true or false end)
@@ -618,7 +655,9 @@ local function Build(content)
             if o then
                 r.type = o.type
                 if o.type == "collect" then
-                    r.box.edit:SetText(tostring(o.item))
+                    local nm = NS and NS.Pick and NS.Pick.NameOf("items", o.item)
+                    r.box.edit:SetText(nm or tostring(o.item))
+                    r.data = { item = o.item, itemName = nm }
                     r.count.edit:SetText(tostring(o.count))
                 elseif o.type == "cast" then
                     r.box.edit:SetText(o.name or tostring(o.spell or ""))
@@ -665,7 +704,11 @@ local function Build(content)
                 local text = r.box.edit:GetText() or ""
                 local o = { type = r.type }
                 if r.type == "collect" then
-                    o.item = tonumber(text:match("item:(%d+)")) or tonumber(text:match("%d+"))
+                    if r.data.item and r.data.itemName == text then
+                        o.item = r.data.item
+                    else
+                        o.item = tonumber(text:match("item:(%d+)")) or tonumber(text:match("%d+"))
+                    end
                     o.count = tonumber(r.count.edit:GetText())
                 elseif r.type == "cast" then
                     local num = text:match("^%s*(%d+)%s*$")

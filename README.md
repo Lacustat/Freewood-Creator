@@ -1,11 +1,12 @@
 # Freewood-Creator
 
-**Deutsch & English · German & English.** Autor · Author: Lacustat. Version 0.11.5 · Interface 16001 (World of Warcraft: Forever).
+**Deutsch & English · German & English.** Autor · Author: Lacustat. Version 0.12.0 · Interface 16001 (World of Warcraft: Forever).
 
 ## Inhalt · Contents
 - [Deutsch](#deutsch)
 - [English](#english)
 - [Tastenbelegung · Key bindings](#tastenbelegung--key-bindings)
+- [Änderungen · Changes](#änderungen--changes)
 
 ## Deutsch
 
@@ -72,3 +73,6 @@ GPL-3.0, see `LICENSE`.
 ## Tastenbelegung · Key bindings
 **DE:** Unter Optionen > Tastaturbelegung gibt es einen eigenen Abschnitt für dieses Modul. Dort lässt sich eine Taste zum Öffnen und Schließen des Reiters belegen (zum Beispiel J für die Gilde). Ist der Reiter schon offen, schließt dieselbe Taste das Fenster. Nach der Installation einmal das Spiel neu starten, damit die neue Datei Bindings.xml gelesen wird.
 **EN:** Options > Key Bindings has its own section for this module. Bind a key to open and close the tab (for example J for the guild). If the tab is already open, the same key closes the window. Restart the game once after installing so the new Bindings.xml file is read.
+
+## Änderungen · Changes
+**0.12.0 DE:** Namenssuche statt IDs: Bei den Zielen Töten, Sprechen mit und Sammeln gibt es den Knopf „Suchen ...“. Ein Fenster sucht nach dem Namen (Deutsch oder Englisch, aus den Startdaten des Codex plus den vom Spiel gelernten Kreaturen); ein Klick auf den Treffer trägt Name und ID ein. Dasselbe gibt es bei „Kommt vor / nach“ für Quests. Neue Datei `CreatorPick.lua` (`FW.Pick`: `Search`, `Open`, `RegisterProvider` für weitere Arten wie Instanzen). Test: `texlua tests/pick_test.lua`. Ungeprüft im Spiel. **EN:** Search by name instead of IDs: the kill, talk-to and collect objectives have a "Search ..." button. A window searches by name (German or English, from the Codex starter data plus creatures learned in the game); clicking a result fills in name and ID. The same for "comes before / after" quests. New file `CreatorPick.lua` (`FW.Pick`: `Search`, `Open`, `RegisterProvider` for more kinds such as instances). Test: `texlua tests/pick_test.lua`. Unchecked in game.
