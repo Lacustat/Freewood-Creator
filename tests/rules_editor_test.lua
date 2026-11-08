@@ -48,6 +48,7 @@ Load("CreatorPick.lua")
 NS.Creator.subs = {}
 function NS.Creator.RegisterSub(id, key, order, build) NS.Creator.subs[#NS.Creator.subs + 1] = { id = id, key = key, build = build } end
 Load("CreatorRules.lua")
+Load("CreatorAch.lua")
 local P = FW.Pick
 
 -- Anbieter
@@ -61,7 +62,15 @@ eq(P.NameOf("zone", 1) ~= nil, true, "NameOf Zone")
 eq(P.NameOf("zone", 99999), nil, "unbekannte Zone")
 
 -- Anmeldung als Unterreiter
-eq(#NS.Creator.subs, 1, "ein Unterreiter angemeldet"); eq(NS.Creator.subs[1].id, "challenges", "Kennung")
+eq(#NS.Creator.subs, 2, "zwei Unterreiter angemeldet"); eq(NS.Creator.subs[1].id, "challenges", "Kennung"); eq(NS.Creator.subs[2].id, "ach", "Kennung Erfolge")
+
+-- Erfolge-Editor
+local d = NS.Creator.AchDefFrom("Huepfer", "Springe {n} mal.", "jumps", { "10", "", "100", "abc" }, "der Springer")
+eq(#d.t, 2, "leere und ungueltige Schwellen weggelassen"); eq(d.t[2], 100, "Schwelle als Zahl")
+local aid = FW.Rules.SaveAch(d)
+eq(aid, "A1", "Erfolg gespeichert"); eq(FW.Rules.GetAch(aid).name, "Huepfer", "Name gelesen")
+eq(select(2, FW.Rules.SaveAch(NS.Creator.AchDefFrom("X", "", "jumps", {}, ""))), "RV_THRESH", "ohne Schwellen abgelehnt")
+FW.Rules.DeleteAch(aid)
 
 -- Editor bauen und bedienen
 local f = NS.Creator.subs[1].build(Frame())
@@ -84,5 +93,7 @@ local function Click(b) local sc = rawget(b, "scripts"); local fn = (sc and sc.O
 Click(save)
 eq(#FW.Rules.List(), 0, "ohne Name nicht gespeichert")
 
+local fa = NS.Creator.subs[2].build(Frame()); fa.Refresh()
+eq(type(fa.Refresh), "function", "Erfolge-Editor gebaut")
 print(string.format("%d Pruefungen, %d Fehler", n, fails))
 os.exit(fails == 0 and 0 or 1)
