@@ -113,6 +113,8 @@ local function BuildEditor(content)
     saveBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -410)
     local delBtn = UI.CreateButton(form, L.CREATOR_DELETE, 130, 28, nil, "default")
     delBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 140, -410)
+    local shareBtn = UI.CreateButton(form, L.CR_SHARE, 190, 28, function() Creator.ShareToBoard("a", cur.id) end, "default")
+    shareBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 276, -410)
     formScroll:SetContentHeight(460)
 
     local function Read()

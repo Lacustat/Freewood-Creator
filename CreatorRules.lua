@@ -71,6 +71,21 @@ local function MakeInput(parent, width, maxLetters)
     return box
 end
 
+-- Aufs Brett stellen (Brett ist optional); art "c" Herausforderung, "a" Erfolg
+function Creator.ShareToBoard(art, id)
+    local L = FW.L
+    local B = FW.Brett
+    if not B or not B.Share then FW:Print(L.CR_NO_BOARD) return false end
+    if not id then FW:Print(L.CR_SHARE_SAVE_FIRST) return false end
+    local oid, status = B.Share(art, id)
+    if not oid then
+        FW:Print(L["CR_SHARE_ERR_" .. tostring(status)] or tostring(status))
+        return false
+    end
+    FW:Print(status == "updated" and L.CR_SHARE_UPDATED or L.CR_SHARE_DONE)
+    return true
+end
+
 local function Copy(v)
     if type(v) ~= "table" then return v end
     local o = {}
@@ -140,6 +155,7 @@ local function BuildEditor(content)
     local saveBtn = UI.CreateButton(form, L.CREATOR_SAVE, 130, 28, nil, "primary")
     local delBtn = UI.CreateButton(form, L.CREATOR_DELETE, 130, 28, nil, "default")
     local testBtn = UI.CreateButton(form, L.CR_TEST, 190, 28, nil, "default")
+    local shareBtn = UI.CreateButton(form, L.CR_SHARE, 190, 28, nil, "default")
 
     local function ReadHead()
         local d = cur.def
@@ -328,7 +344,7 @@ local function BuildEditor(content)
         At(previewHead, 4, y); y = y + 24
         At(preview, 4, y); y = y + 52
         At(status, 4, y); y = y + 34
-        At(saveBtn, 4, y); At(delBtn, 140, y); At(testBtn, 276, y); y = y + 40
+        At(saveBtn, 4, y); At(delBtn, 140, y); At(testBtn, 276, y); At(shareBtn, 472, y); y = y + 40
         At(honor, 4, y); y = y + 40
         formScroll:SetContentHeight(y)
         Preview()
@@ -387,6 +403,7 @@ local function BuildEditor(content)
         if cur.id then R.Delete(cur.id) end
         Load(nil); RenderList()
     end)
+    shareBtn:SetScript("OnClick", function() Creator.ShareToBoard("c", cur.id) end)
     testBtn:SetScript("OnClick", function()
         ReadHead()
         local clean = R.Validate(cur.def)

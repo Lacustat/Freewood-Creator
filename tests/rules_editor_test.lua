@@ -95,5 +95,13 @@ eq(#FW.Rules.List(), 0, "ohne Name nicht gespeichert")
 
 local fa = NS.Creator.subs[2].build(Frame()); fa.Refresh()
 eq(type(fa.Refresh), "function", "Erfolge-Editor gebaut")
+-- Aufs Brett
+eq(NS.Creator.ShareToBoard("c", "L1"), false, "ohne Brett nichts")
+local posted
+FW.Brett = { Share = function(art, id) posted = art .. id; return 1, "new" end }
+eq(NS.Creator.ShareToBoard("c", nil), false, "ohne Speichern nicht")
+eq(NS.Creator.ShareToBoard("a", "A1"), true, "mit Brett gestellt"); eq(posted, "aA1", "Art und Kennung weitergegeben")
+FW.Brett = { Share = function() return nil, "full" end }
+eq(NS.Creator.ShareToBoard("c", "L1"), false, "voll")
 print(string.format("%d Pruefungen, %d Fehler", n, fails))
 os.exit(fails == 0 and 0 or 1)
