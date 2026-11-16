@@ -690,7 +690,8 @@ function Creator.FindStacks(itemId)
     local getinfo = (CC and CC.GetContainerItemInfo) or _G.GetContainerItemInfo
     local out = {}
     if not (nslots and getinfo) then return out end
-    for bag = 0, 4 do
+    -- auch die Reagenzientasche (Tasche 5, Kraeuter/Erze), seit 0.15.4
+    for bag = 0, math.max(4, tonumber(_G.NUM_TOTAL_EQUIPPED_BAG_SLOTS) or 5) do
         local ok, n = pcall(nslots, bag)
         for slot = 1, ok and tonumber(n) or 0 do
             local ok2, a, b, c, d, e, f, g, h, i, j = pcall(getinfo, bag, slot)
