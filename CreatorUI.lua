@@ -791,7 +791,7 @@ local function BuildQuests(content)
         end
     end)
 
-    FW:On("CREATOR_CHANGED", function() if f:IsShown() then f.Refresh() end end, f)
+    FW:On("CREATOR_CHANGED", function() if f:IsVisible() then f.Refresh() end end, f)   -- IsVisible: nicht bei geschlossenem Fenster
     f.Load = Load
     f.ApplyTemplate = ApplyTemplate
     Load(nil)
