@@ -1,6 +1,8 @@
 -- Freewood-Creator: Namenssuche (statt IDs eintippen)
 -- Ein Suchfenster fuer Kreaturen, Gegenstaende, Objekte, Quests und weitere Arten (Instanzen ueber Anbieter des Core).
--- Quelle: Startdaten des Codex (Freewood-CodexData, Namen auf Deutsch und Englisch) plus vom Spiel gelernte Kreaturen.
+-- Quelle: Startdaten des Codex (Freewood-CodexData, Namen auf Deutsch und Englisch), vom Spiel gelernte Kreaturen und
+-- seit 0.15.4 der Katalog des Codex (eigener Katalog-Lauf und Forever-Startdaten, nur deutsche Namen). Der Katalog kennt
+-- auch hergestellte Items (z. B. Feueroel) sowie Forever-eigene NPCs und Quests, die in den pfQuest-Daten fehlen.
 -- Die gewaehlte ID wird im Hintergrund gespeichert; getippt wird nur der Name.
 --
 -- Inhalt
@@ -60,6 +62,8 @@ function Pick.NameOf(kind, id)
     if p and p.nameOf then return p.nameOf(id) end
     local n = NameFor(kind, id)
     if n then return n end
+    n = Pick.CatalogName and Pick.CatalogName(kind, id)
+    if n then return n end
     local C = Codex()
     if kind == "units" and C and C.db and C.db.units and C.db.units[id] and C.NameOf then return C.NameOf(C.db.units[id]) end
     return nil
@@ -73,36 +77,123 @@ local function Rank(hay, q)
     return 3
 end
 
+-- Grossbuchstaben mit Umlaut klein machen (string.lower kennt nur ASCII)
+local UML = { ["Ä"] = "ä", ["Ö"] = "ö", ["Ü"] = "ü" }
+local function Lower(s)
+    return (s:lower():gsub("\195[\132\150\156]", UML))
+end
+Pick.Lower = Lower
+
+-- Katalog des Codex: { [id] = "Text" } je Art, eigener zuerst, dann die Startdaten (Freewood-ForeverData)
+local CAT_KEY = { units = "n", items = "i", quests = "q" }
+local function CatalogParse(kind, v)
+    if type(v) ~= "string" then return nil end
+    if kind == "items" then
+        return v:match("^%d+|%d+|%d+|%d+|(.+)$"), nil
+    elseif kind == "quests" then
+        local lv, t = v:match("^(%d+)|(.+)$")
+        lv = tonumber(lv)
+        return t, (lv and lv > 0) and tostring(lv) or nil
+    end
+    return v, nil
+end
+local function CatalogTables(kind)
+    local key = CAT_KEY[kind]
+    if not key then return {} end
+    local out = {}
+    local C = Codex()
+    local own = C and C.db and C.db.cat and C.db.cat[key]
+    if type(own) == "table" then out[#out + 1] = own end
+    local disabled = C and C.Forever and C.Forever.Disabled and C.Forever.Disabled()
+    local g = G.FreewoodForeverData
+    local ex = not disabled and g and g.ready and type(g.extra) == "table" and type(g.extra.cat) == "table" and g.extra.cat[key]
+    if type(ex) == "table" then out[#out + 1] = ex end
+    return out
+end
+-- Liste { { id, hay, name, info } } je Art, neu gebaut, wenn sich der Katalog aendert
+local catCache = {}
+local function CatalogList(kind)
+    local tabs = CatalogTables(kind)
+    if #tabs == 0 then return {} end
+    local C = Codex()
+    local rev = (C and C.Catalog and C.Catalog.Rev and C.Catalog.Rev()) or ""
+    for _, t in ipairs(tabs) do rev = rev .. "|" .. tostring(t) end
+    local c = catCache[kind]
+    if c and c.rev == rev then return c.list, c.byId end
+    local list, byId = {}, {}
+    for _, t in ipairs(tabs) do
+        for id, v in pairs(t) do
+            id = tonumber(id)
+            if id and not byId[id] then
+                local name, info = CatalogParse(kind, v)
+                if name and name ~= "" then
+                    local e = { id = id, hay = Lower(name), name = name, info = info }
+                    byId[id] = e
+                    list[#list + 1] = e
+                end
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.id < b.id end)
+    catCache[kind] = { rev = rev, list = list, byId = byId }
+    return list, byId
+end
+local function CatalogName(kind, id)
+    local _, byId = CatalogList(kind)
+    local e = byId and byId[id]
+    return e and e.name or nil
+end
+Pick.CatalogList = CatalogList
+Pick.CatalogName = CatalogName
+
 -- Treffer: { { id = , name = , info = }, ... }, mehr (true, wenn es mehr Treffer gab als angezeigt)
 function Pick.Search(kind, query, limit)
     limit = limit or LIMIT
     local p = Pick.providers[kind]
     if p then return p.search(query or "", limit) end
-    local q = tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    local q = Lower(tostring(query or "")):gsub("^%s+", ""):gsub("%s+$", "")
+    if q == "" or #q < MIN_CHARS then return {}, false end
     local S = Seed()
-    if q == "" or #q < MIN_CHARS or not S or not S.IDs then return {}, false end
-    if not (S.Available and S.Available()) and not (S.Load and S.Load()) then return {}, false end
+    local seedOk = S and S.IDs and ((S.Available and S.Available()) or (S.Load and S.Load()))
     local found, raw = {}, 0
-    local ids = S.IDs(kind)
-    for i = 1, #ids do
-        local id = ids[i]
-        local hay = S.Haystack and S.Haystack(kind, id)
-        local r = hay and Rank(hay, q)
-        if r then
-            found[#found + 1] = { id = id, rank = r }
-            raw = raw + 1
-            if raw >= RAW_MAX then break end
+    local have = {}
+    if seedOk then
+        local ids = S.IDs(kind)
+        for i = 1, #ids do
+            local id = ids[i]
+            local hay = S.Haystack and S.Haystack(kind, id)
+            local r = hay and Rank(Lower(hay), q)
+            if r then
+                found[#found + 1] = { id = id, rank = r }
+                have[id] = true
+                raw = raw + 1
+                if raw >= RAW_MAX then break end
+            end
+        end
+    end
+    -- Katalog des Codex (hergestellte Items, Forever-eigene NPCs und Quests)
+    if raw < RAW_MAX then
+        local list = CatalogList(kind)
+        for i = 1, #list do
+            local e = list[i]
+            if not have[e.id] then
+                local r = Rank(e.hay, q)
+                if r then
+                    found[#found + 1] = { id = e.id, rank = r, live = e.name, info = e.info }
+                    have[e.id] = true
+                    raw = raw + 1
+                    if raw >= RAW_MAX then break end
+                end
+            end
         end
     end
     -- vom Spiel gelernte Kreaturen (Namen, die die Startdaten nicht kennen)
     local C = Codex()
     if kind == "units" and C and C.db and C.db.units and C.NameOf then
-        local have = {}
-        for _, f in ipairs(found) do have[f.id] = true end
         for id, u in pairs(C.db.units) do
             if not have[id] then
                 local n = C.NameOf(u)
-                local hay = n and ((n:lower()))
+                local hay = n and Lower(n)
                 local r = hay and Rank(hay, q)
                 if r then found[#found + 1] = { id = id, rank = r, live = n } end
             end
@@ -119,7 +210,9 @@ function Pick.Search(kind, query, limit)
     for i = 1, math.min(limit, #found) do
         local f = found[i]
         local name = f.live or NameFor(kind, f.id) or ("#" .. tostring(f.id))
-        out[#out + 1] = { id = f.id, name = name, info = InfoFor(kind, f.id) }
+        local info = InfoFor(kind, f.id)
+        if info == "" and f.info then info = f.info end
+        out[#out + 1] = { id = f.id, name = name, info = info }
     end
     return out, #found > limit
 end

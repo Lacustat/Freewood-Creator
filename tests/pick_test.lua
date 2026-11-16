@@ -16,7 +16,12 @@ local Seed = {
 }
 local liveUnits = { [99] = { n = "Wolfsjäger" } }
 local FW = { UI = setmetatable({}, { __index = function() return function() return Proxy() end end }), L = setmetatable({}, { __index = function(_, k) return k end }),
-    Codex = { Seed = Seed, db = { units = liveUnits }, NameOf = function(u) return u.n end } }
+    Codex = { Seed = Seed, db = { units = liveUnits, cat = { i = { [9001] = "1|5|0|3|Eigenes Testöl" } } }, NameOf = function(u) return u.n end,
+        Catalog = { Rev = function() return "0" end }, Forever = { Disabled = function() return false end } } }
+_G.FreewoodForeverData = { ready = true, extra = { cat = {
+    i = { [6371] = "1|25|0|12|Feueröl", [1] = "1|1|0|1|Zähes Stockfleisch", [9001] = "1|1|0|1|Startdaten-Name" },
+    n = { [50001] = "Ölhändler Ömer" },
+    q = { [80001] = "12|Das Öl der Goblins" } } } }
 _G.Freewood = FW
 local NS = {}
 assert(loadfile("CreatorPick.lua"))("Freewood-Creator", NS)
@@ -36,6 +41,23 @@ eq(#P.Search("units", "w"), 0, "zu kurz")
 eq(#P.Search("units", ""), 0, "leer")
 eq(#P.Search("items", "stockfleisch"), 2, "Items")
 eq(P.NameOf("items", 1), "Zähes Stockfleisch", "NameOf Item"); eq(P.NameOf("units", 99), "Wolfsjäger", "NameOf gelernte Kreatur"); eq(P.NameOf("units", 12345), nil, "unbekannt")
+-- Katalog des Codex (seit 0.15.4)
+r = P.Search("items", "feueröl")
+eq(#r, 1, "hergestelltes Item aus dem Katalog"); eq(r and r[1] and r[1].id, 6371, "Feueroel-ID")
+eq(#P.Search("items", "FEUERÖL"), 1, "Umlaut gross/klein egal")
+eq(#P.Search("items", "zähes stock"), 1, "kein doppelter Treffer aus Startdaten und Katalog")
+r = P.Search("items", "testöl")
+eq(r[1] and r[1].name, "Eigenes Testöl", "eigener Katalog geht vor")
+eq(#P.Search("items", "startdaten-name"), 0, "Startdaten-Name von eigenem ueberdeckt")
+eq(P.NameOf("items", 6371), "Feueröl", "NameOf aus dem Katalog")
+r = P.Search("units", "ömer")
+eq(r[1] and r[1].id, 50001, "NPC aus dem Katalog")
+r = P.Search("quests", "öl der gob")
+eq(r[1] and r[1].id, 80001, "Quest aus dem Katalog"); eq(r[1] and r[1].info, "12", "Queststufe als Info")
+FW.Codex.Forever.Disabled = function() return true end
+FW.Codex.Catalog.Rev = function() return "1" end
+eq(#P.Search("items", "feueröl"), 0, "Startdaten aus: kein Katalog der Startdaten")
+FW.Codex.Forever.Disabled = function() return false end
 -- Anbieter
 P.RegisterProvider("inst", { search = function(q) return { { id = 43, name = "Höhlen des Wehklagens" } }, false end, nameOf = function(id) return id == 43 and "Höhlen des Wehklagens" or nil end })
 eq(P.Search("inst", "")[1].id, 43, "Anbieter"); eq(P.NameOf("inst", 43), "Höhlen des Wehklagens", "Anbieter NameOf")
