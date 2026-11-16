@@ -1,5 +1,5 @@
 <Bindings>
-    <Binding name="FREEWOOD_CREATOR_TAB" header="FREEWOOD_CREATOR" category="ADDONS">
+    <Binding name="FREEWOOD_CREATOR_TAB" header="FREEWOOD_CREATOR" category="BINDING_CATEGORY_FREEWOOD">
         Freewood_ToggleTab("creator")
     </Binding>
 </Bindings>
