@@ -77,9 +77,9 @@ local function BuildEditor(content)
     local inName = MakeInput(form, 380, 40); inName:SetPoint("TOPLEFT", form, "TOPLEFT", 150, 0)
     Lbl(L.CA_DESC, 36)
     local inDesc = MakeInput(form, 480, 200); inDesc:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -36)
-    local descHint = UI.CreateLabel(form, L.CA_DESC_HINT, { size = 10, color = "textDim", justifyV = "TOP" })
-    descHint:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -64); descHint:SetWidth(480); descHint:SetHeight(26); descHint:SetWordWrap(true)
-    Lbl(L.CA_COUNTER, 96)
+    -- Erklaerungen als goldenes "i" neben dem Feld (0.16.0, vorher Text darunter)
+    if UI.CreateInfoIcon then UI.CreateInfoIcon(form, L.CA_DESC, L.CA_DESC_HINT):SetPoint("LEFT", inDesc, "RIGHT", 6, 0) end
+    Lbl(L.CA_COUNTER, 70)
     local dd = UI.CreateDropdown(form, 300, 26, {
         getOptions = function()
             local out = {}
@@ -92,30 +92,28 @@ local function BuildEditor(content)
         end,
         onChange = function(v) cur.key = v end,
     })
-    dd:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -96)
+    dd:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -70)
     local head = UI.CreateLabel(form, L.CA_THRESH, { font = "heading", size = 13, color = "goldLight" })
-    head:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -140)
+    head:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -114)
+    if UI.CreateInfoIcon then UI.CreateInfoIcon(form, L.CA_THRESH, L.CA_THRESH_HINT):SetPoint("LEFT", head, "RIGHT", 6, 0) end
     local inT = {}
     for i = 1, 4 do
-        local y = 168 + (i - 1) * 32
+        local y = 142 + (i - 1) * 32
         Lbl(L[TIERS[i]] or ("#" .. i), y)
         inT[i] = MakeInput(form, 110, 9); inT[i]:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -y)
     end
-    local thHint = UI.CreateLabel(form, L.CA_THRESH_HINT, { size = 10, color = "textDim", justifyV = "TOP" })
-    thHint:SetPoint("TOPLEFT", form, "TOPLEFT", 280, -168); thHint:SetWidth(350); thHint:SetHeight(60); thHint:SetWordWrap(true)
-    Lbl(L.CA_TITLE, 304)
-    local inTitle = MakeInput(form, 260, 30); inTitle:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -304)
-    local titleHint = UI.CreateLabel(form, L.CA_TITLE_HINT, { size = 10, color = "textDim", justifyV = "TOP" })
-    titleHint:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -334); titleHint:SetWidth(480); titleHint:SetHeight(26); titleHint:SetWordWrap(true)
+    Lbl(L.CA_TITLE, 276)
+    local inTitle = MakeInput(form, 260, 30); inTitle:SetPoint("TOPLEFT", form, "TOPLEFT", 150, -276)
+    if UI.CreateInfoIcon then UI.CreateInfoIcon(form, L.CA_TITLE, L.CA_TITLE_HINT):SetPoint("LEFT", inTitle, "RIGHT", 6, 0) end
     local status = UI.CreateLabel(form, "", { size = 12, color = "danger", justifyV = "TOP" })
-    status:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -372); status:SetWidth(640); status:SetHeight(30); status:SetWordWrap(true)
+    status:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -314); status:SetWidth(640); status:SetHeight(30); status:SetWordWrap(true)
     local saveBtn = UI.CreateButton(form, L.CREATOR_SAVE, 130, 28, nil, "primary")
-    saveBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -410)
+    saveBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 4, -352)
     local delBtn = UI.CreateButton(form, L.CREATOR_DELETE, 130, 28, nil, "default")
-    delBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 140, -410)
+    delBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 140, -352)
     local shareBtn = UI.CreateButton(form, L.CR_SHARE, 190, 28, function() Creator.ShareToBoard("a", cur.id) end, "default")
-    shareBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 276, -410)
-    formScroll:SetContentHeight(460)
+    shareBtn:SetPoint("TOPLEFT", form, "TOPLEFT", 276, -352)
+    formScroll:SetContentHeight(400)
 
     local function Read()
         local th = {}

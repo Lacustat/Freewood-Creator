@@ -1,6 +1,6 @@
 # Freewood-Creator
 
-**Deutsch & English · German & English.** Autor · Author: Lacustat. Version 0.15.4 · Interface 16001 (World of Warcraft: Forever).
+**Deutsch & English · German & English.** Autor · Author: Lacustat. Version 0.16.0 · Interface 16001 (World of Warcraft: Forever).
 
 ## Inhalt · Contents
 - [Deutsch](#deutsch)
@@ -75,6 +75,8 @@ GPL-3.0, see `LICENSE`.
 **EN:** Options > Key Bindings has its own section for this module. Bind a key to open and close the tab (for example J for the guild). If the tab is already open, the same key closes the window. Restart the game once after installing so the new Bindings.xml file is read.
 
 ## Änderungen · Changes
+**0.16.0 DE:** Erklärungen als goldenes „i“ aus dem Core (braucht Core 0.58.0): Hinweis zu deinen Quests hinter „Meine Quests“ statt unten im Formular, Erfolgsformular (Beschreibung, Schwellen, Titel) mit „i“ neben dem Feld und dadurch kompakter, Namenssuche mit „i“ hinter dem Titel. Hinweise, die sich ändern (Briefhilfe, Bestätigung), bleiben sichtbar. Ungeprüft im Spiel. **EN:** explanations as the golden "i" from the Core (needs Core 0.58.0): note on your quests behind "My quests" instead of at the bottom of the form, achievement form (description, thresholds, title) with an "i" next to the field and thus more compact, name search with an "i" behind the title. Hints that change (mail help, confirmation) stay visible. Unchecked in game.
+
 **0.15.4 DE:** Die Namenssuche liest zusätzlich den Katalog des Codex (eigener Katalog-Lauf zuerst, dann die Forever-Startdaten). So findet sie auch hergestellte Items wie Feueröl sowie Forever-eigene NPCs und Quests, die in den pfQuest-Daten fehlen. Doppelte Treffer werden zusammengeführt; Ä, Ö und Ü sind bei der Suche groß oder klein egal. Der Katalog hat nur deutsche Namen. Test `texlua tests/pick_test.lua`. Ungeprüft im Spiel. **EN:** The name search also reads the Codex catalog (own catalog run first, then the Forever starter data). It now finds crafted items such as Fire Oil as well as Forever-only NPCs and quests missing from the pfQuest data. Duplicate hits are merged; Ä, Ö and Ü match in either case. The catalog has German names only. Test `texlua tests/pick_test.lua`. Unchecked in game.
 **0.15.3 DE:** Die Item-Suche schließt jetzt die Reagenzientasche (Tasche 5, Kräuter und Erze) ein. Freie Plätze werden weiter nur in den normalen Taschen gezählt. Test `texlua tests/reagentbag_test.lua`. Ungeprüft im Spiel. **EN:** The item search now includes the reagent bag (bag 5, herbs and ores). Free slots are still counted in the normal bags only. Test `texlua tests/reagentbag_test.lua`. Unchecked in game.
 **0.15.0 DE:** Knopf „Aufs Brett“ im Herausforderungs- und im Erfolge-Editor: stellt die gespeicherte Herausforderung beziehungsweise den Erfolg aufs Brett (Freewood-Brett ab 0.7.0, optional). Höchstens 5 je Art; erneutes Einstellen aktualisiert den Eintrag. Andere übernehmen sie im Reiter „Brett: Neues“. **EN:** Button "Post on board" in the challenge and achievement editors: posts the saved challenge or achievement on the board (Freewood-Brett 0.7.0 or newer, optional). At most 5 per kind; posting again updates the entry. Others take them over in the "Board: New" tab.

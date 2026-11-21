@@ -52,6 +52,8 @@ local function BuildQuests(content)
     ---------------- links: Liste ----------------
     local title = UI.CreateLabel(f, L.CREATOR_LIST, { font = "heading", size = 14, color = "goldLight" })
     title:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+    -- Hinweis (nur lokal, Kills zaehlen ...) als goldenes "i" hinter der Ueberschrift (0.16.0, vorher unten im Formular)
+    if UI.CreateInfoIcon then UI.CreateInfoIcon(f, L.CREATOR_LIST, L.CREATOR_NOTE):SetPoint("LEFT", title, "RIGHT", 6, 0) end
     local newBtn = UI.CreateButton(f, L.CREATOR_NEW, LIST_W, 28, nil, "primary")
     newBtn:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -28)
     local listScroll = UI.CreateScrollFrame(f)
@@ -273,7 +275,7 @@ local function BuildQuests(content)
     local function UpdateHeight()
         wayBase:ClearAllPoints()
         wayBase:SetPoint("TOPLEFT", form, "TOPLEFT", 0, -(objEnd + 10))
-        formScroll:SetContentHeight(objEnd + 10 + wayTy + 390)
+        formScroll:SetContentHeight(objEnd + 10 + wayTy + 330)
     end
 
     local function ObjRow(i)
@@ -572,10 +574,6 @@ local function BuildQuests(content)
         end, "default")
         T(toBoard, 4, 236)
     end
-    local note = UI.CreateLabel(form, L.CREATOR_NOTE, { size = 11, color = "textDim", justifyV = "TOP" })
-    T(note, 4, 332)
-    note:SetPoint("TOPRIGHT", tail, "TOPRIGHT", -4, -332)
-    note:SetWordWrap(true)
 
     function f.RefreshWay()
         local n = #cur.way

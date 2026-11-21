@@ -236,7 +236,7 @@ local dlg
 local function Build()
     local L = FW.L
     local f = UI.CreatePanel(G.UIParent, "bgDeep", "bronze")
-    f:SetSize(480, 420)
+    f:SetSize(480, 394)
     f:SetPoint("CENTER", G.UIParent, "CENTER", 0, 40)
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:EnableMouse(true)
@@ -244,13 +244,12 @@ local function Build()
 
     f.title = UI.CreateLabel(f, "", { font = "heading", size = 14, color = "goldLight" })
     f.title:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -12)
-    f.hint = UI.CreateLabel(f, L.PICK_HINT, { size = 10, color = "textDim", justifyV = "TOP" })
-    f.hint:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -34)
-    f.hint:SetWidth(450); f.hint:SetHeight(26); f.hint:SetWordWrap(true)
+    -- Erklaerung als goldenes "i" hinter dem Titel (0.16.0)
+    if UI.CreateInfoIcon then UI.CreateInfoIcon(f, function() return f.title:GetText() end, L.PICK_HINT):SetPoint("LEFT", f.title, "RIGHT", 6, 0) end
 
     local box = UI.CreatePanel(f, "card", "bronze")
     box:SetSize(452, 28)
-    box:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -64)
+    box:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -38)
     local edit = CreateFrame("EditBox", nil, box)
     edit:SetAutoFocus(false)
     edit:SetPoint("TOPLEFT", box, "TOPLEFT", 8, -3)
@@ -265,7 +264,7 @@ local function Build()
     for i = 1, 12 do
         local r = CreateFrame("Button", nil, f)
         r:SetSize(452, 24)
-        r:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -100 - (i - 1) * 25)
+        r:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -74 - (i - 1) * 25)
         r.hl = r:CreateTexture(nil, "BACKGROUND")
         r.hl:SetAllPoints()
         r.hl:SetColorTexture(UI.Color("hover"))
@@ -288,7 +287,7 @@ local function Build()
         f.rows[i] = r
     end
     f.status = UI.CreateLabel(f, "", { size = 11, color = "textDim" })
-    f.status:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -404 + 12 - 12)
+    f.status:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -378)
     f.status:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 14)
     f.close = UI.CreateButton(f, L.PICK_CLOSE, 110, 26, function() f:Hide() end, "default")
     f.close:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 12)
